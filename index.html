@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Etsy Seller Toolkit — أدوات بائع Etsy</title>
+<meta name="description" content="Free single-file Etsy title & tag generator and fee calculator for sellers. مولد عناوين ووسوم وحاسبة رسوم مجانية لبائعي Etsy.">
+<style>
+  :root{
+    --bg:#fff8f1; --card:#ffffff; --ink:#22201d; --muted:#6f6a63;
+    --accent:#f1641e; --accent-dark:#c94f12; --teal:#0e7c7b;
+    --line:#eadfd2; --ok:#16794c; --warn:#b3261e; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  header{background:linear-gradient(135deg,#f1641e,#ff8a3d);color:#fff;padding:28px 16px 22px;text-align:center}
+  header h1{margin:0 0 6px;font-size:clamp(24px,4vw,38px)}
+  header p{margin:0;opacity:.95}
+  .lang-btn{margin-top:14px;background:#fff;color:var(--accent-dark);border:0;border-radius:999px;padding:8px 18px;font-weight:700;cursor:pointer;font-size:15px}
+  main{max-width:980px;margin:0 auto;padding:20px 14px 48px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .tab{flex:1;min-width:180px;padding:13px;border:2px solid var(--line);background:var(--card);border-radius:var(--radius);font-size:17px;font-weight:700;cursor:pointer;color:var(--ink)}
+  .tab[aria-selected="true"]{border-color:var(--accent);color:var(--accent-dark);background:#fff1e6}
+  section.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;display:none}
+  section.panel.active{display:block}
+  h2{margin-top:0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+  label{display:block;font-weight:700;margin-bottom:5px;font-size:14px}
+  input,select{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:16px;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .hint{font-size:13px;color:var(--muted);margin-top:4px}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px}
+  button.primary{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:12px 26px;font-size:16px;font-weight:800;cursor:pointer}
+  button.primary:hover{background:var(--accent-dark)}
+  button.ghost{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:11px 20px;font-size:15px;font-weight:700;cursor:pointer;color:var(--ink)}
+  .result{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:12px;background:#fffdf9}
+  .result .meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+  .result p{margin:6px 0;word-break:break-word}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .tag{background:#e8f4f3;color:#0a5c5b;border:1px solid #bfe3e1;border-radius:999px;padding:5px 12px;font-size:14px}
+  .tag small{opacity:.7}
+  .copy{font-size:13px;padding:6px 14px}
+  .ok{color:var(--ok);font-weight:700}
+  .bad{color:var(--warn);font-weight:700}
+  table{width:100%;border-collapse:collapse;margin-top:14px}
+  td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:start}
+  td:last-child,th:last-child{text-align:end;font-variant-numeric:tabular-nums}
+  tr.total td{font-weight:800;font-size:18px;border-top:2px solid var(--ink)}
+  .note{background:#fff4e5;border:1px solid #f3d9ae;border-radius:12px;padding:12px 16px;font-size:14px;margin-top:16px}
+  footer{text-align:center;color:var(--muted);font-size:14px;padding:0 14px 34px}
+  @media (max-width:560px){section.panel{padding:16px 13px}}
+</style>
+</head>
+<body>
+<header>
+  <h1 data-i18n="title">أدوات بائع Etsy المجانية</h1>
+  <p data-i18n="subtitle">مولّد عناوين ووسوم + حاسبة رسوم — ملف واحد، من غير تسجيل، وبياناتك ما بتخرجش من جهازك</p>
+  <button class="lang-btn" id="langToggle" type="button">English</button>
+</header>
+
+<main>
+  <div class="tabs" role="tablist">
+    <button class="tab" id="tab-gen" role="tab" aria-selected="true" data-i18n="tabGen">🏷️ مولّد العناوين والوسوم</button>
+    <button class="tab" id="tab-fee" role="tab" aria-selected="false" data-i18n="tabFee">🧮 حاسبة الرسوم والربح</button>
+  </div>
+
+  <!-- ============ Generator ============ -->
+  <section class="panel active" id="panel-gen" role="tabpanel">
+    <h2 data-i18n="genTitle">اكتب بيانات منتجك بالإنجليزية</h2>
+    <p class="hint" data-i18n="genHint">Etsy بيبيع بالإنجليزية أساسًا، فاكتب الكلمات بالإنجليزية. العنوان بحد أقصى 140 حرف، و13 وسمًا كل وسم 20 حرفًا كحد أقصى — الأداة بتلتزم بالحدود دي تلقائيًا.</p>
+    <div class="grid">
+      <div>
+        <label for="product" data-i18n="fProduct">المنتج *</label>
+        <input id="product" type="text" placeholder="e.g. printable planner" autocomplete="off">
+      </div>
+      <div>
+        <label for="audience" data-i18n="fAudience">لمن؟ (الجمهور)</label>
+        <input id="audience" type="text" placeholder="e.g. busy moms" autocomplete="off">
+      </div>
+      <div>
+        <label for="benefit" data-i18n="fBenefit">الفائدة / الاستخدام</label>
+        <input id="benefit" type="text" placeholder="e.g. daily planning" autocomplete="off">
+      </div>
+      <div>
+        <label for="style" data-i18n="fStyle">الأسلوب / الشكل</label>
+        <input id="style" type="text" placeholder="e.g. minimalist floral" autocomplete="off">
+      </div>
+      <div>
+        <label for="occasion" data-i18n="fOccasion">مناسبة / هدية</label>
+        <input id="occasion" type="text" placeholder="e.g. mothers day gift" autocomplete="off">
+      </div>
+      <div>
+        <label for="format" data-i18n="fFormat">النوع</label>
+        <select id="format">
+          <option value="digital download">Digital download</option>
+          <option value="printable">Printable</option>
+          <option value="template">Template</option>
+          <option value="handmade">Handmade</option>
+          <option value="personalized">Personalized</option>
+          <option value="">—</option>
+        </select>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="generateBtn" type="button" data-i18n="generate">ولّد العناوين والوسوم</button>
+      <button class="ghost" id="exampleBtn" type="button" data-i18n="example">جرّب مثال</button>
+      <button class="ghost" id="downloadBtn" type="button" data-i18n="download" hidden>⬇ تنزيل النتيجة (.txt)</button>
+    </div>
+    <div id="genOutput" aria-live="polite"></div>
+  </section>
+
+  <!-- ============ Fee calculator ============ -->
+  <section class="panel" id="panel-fee" role="tabpanel">
+    <h2 data-i18n="feeTitle">احسب صافي ربحك قبل ما تسعّر</h2>
+    <p class="hint" data-i18n="feeHint">النسب الافتراضية قابلة للتعديل لأن رسوم معالجة الدفع بتختلف حسب بلدك. راجع أحدث الرسوم من صفحة Etsy الرسمية قبل الاعتماد عليها.</p>
+    <div class="grid">
+      <div>
+        <label for="price" data-i18n="fPrice">سعر المنتج ($)</label>
+        <input id="price" type="number" min="0" step="0.01" value="15">
+      </div>
+      <div>
+        <label for="shipping" data-i18n="fShipping">الشحن اللي بيدفعه المشتري ($)</label>
+        <input id="shipping" type="number" min="0" step="0.01" value="0">
+      </div>
+      <div>
+        <label for="discount" data-i18n="fDiscount">خصم / كوبون (%)</label>
+        <input id="discount" type="number" min="0" max="100" step="1" value="0">
+      </div>
+      <div>
+        <label for="cost" data-i18n="fCost">تكلفتك (خامة/شحن فعلي) ($)</label>
+        <input id="cost" type="number" min="0" step="0.01" value="0">
+      </div>
+      <div>
+        <label for="listingFee" data-i18n="fListing">رسوم الإدراج ($)</label>
+        <input id="listingFee" type="number" min="0" step="0.01" value="0.20">
+      </div>
+      <div>
+        <label for="transactionPct" data-i18n="fTransaction">رسوم المعاملة (%)</label>
+        <input id="transactionPct" type="number" min="0" step="0.1" value="6.5">
+      </div>
+      <div>
+        <label for="processingPct" data-i18n="fProcessingPct">معالجة الدفع (%)</label>
+        <input id="processingPct" type="number" min="0" step="0.1" value="6.5">
+      </div>
+      <div>
+        <label for="processingFixed" data-i18n="fProcessingFixed">معالجة الدفع — ثابت ($)</label>
+        <input id="processingFixed" type="number" min="0" step="0.01" value="0.30">
+      </div>
+      <div>
+        <label for="adsPct" data-i18n="fAds">إعلانات خارجية Offsite Ads (%)</label>
+        <input id="adsPct" type="number" min="0" step="1" value="0">
+        <div class="hint" data-i18n="adsHint">12% أو 15% لو البيع جه من إعلان Etsy الخارجي، و0 لو لأ.</div>
+      </div>
+      <div>
+        <label for="targetNet" data-i18n="fTarget">عايز صافي كام؟ ($)</label>
+        <input id="targetNet" type="number" min="0" step="0.5" value="10">
+      </div>
+    </div>
+    <div id="feeOutput" aria-live="polite"></div>
+    <div class="note" data-i18n="feeNote">⚠️ دي حاسبة تقديرية للتعليم والتخطيط، مش نصيحة مالية. الرسوم والضرائب بتتغير وبتختلف حسب البلد ونوع المنتج — تأكد دايمًا من Etsy Fees Policy الرسمية.</div>
+  </section>
+</main>
+
+<footer>
+  <span data-i18n="footer">أداة مجانية مفتوحة المصدر للبائعين — مش تابعة لـ Etsy ولا معتمدة منها.</span>
+</footer>
+
+<script>
+"use strict";
+/* ================= i18n ================= */
+const I18N = {
+  ar: {
+    title:"أدوات بائع Etsy المجانية",
+    subtitle:"مولّد عناوين ووسوم + حاسبة رسوم — ملف واحد، من غير تسجيل، وبياناتك ما بتخرجش من جهازك",
+    tabGen:"🏷️ مولّد العناوين والوسوم", tabFee:"🧮 حاسبة الرسوم والربح",
+    genTitle:"اكتب بيانات منتجك بالإنجليزية",
+    genHint:"Etsy بيبيع بالإنجليزية أساسًا، فاكتب الكلمات بالإنجليزية. العنوان بحد أقصى 140 حرف، و13 وسمًا كل وسم 20 حرفًا كحد أقصى — الأداة بتلتزم بالحدود دي تلقائيًا.",
+    fProduct:"المنتج *", fAudience:"لمن؟ (الجمهور)", fBenefit:"الفائدة / الاستخدام",
+    fStyle:"الأسلوب / الشكل", fOccasion:"مناسبة / هدية", fFormat:"النوع",
+    generate:"ولّد العناوين والوسوم", example:"جرّب مثال", download:"⬇ تنزيل النتيجة (.txt)",
+    feeTitle:"احسب صافي ربحك قبل ما تسعّر",
+    feeHint:"النسب الافتراضية قابلة للتعديل لأن رسوم معالجة الدفع بتختلف حسب بلدك. راجع أحدث الرسوم من صفحة Etsy الرسمية قبل الاعتماد عليها.",
+    fPrice:"سعر المنتج ($)", fShipping:"الشحن اللي بيدفعه المشتري ($)", fDiscount:"خصم / كوبون (%)",
+    fCost:"تكلفتك (خامة/شحن فعلي) ($)", fListing:"رسوم الإدراج ($)", fTransaction:"رسوم المعاملة (%)",
+    fProcessingPct:"معالجة الدفع (%)", fProcessingFixed:"معالجة الدفع — ثابت ($)",
+    fAds:"إعلانات خارجية Offsite Ads (%)", adsHint:"12% أو 15% لو البيع جه من إعلان Etsy الخارجي، و0 لو لأ.",
+    fTarget:"عايز صافي كام؟ ($)",
+    feeNote:"⚠️ دي حاسبة تقديرية للتعليم والتخطيط، مش نصيحة مالية. الرسوم والضرائب بتتغير وبتختلف حسب البلد ونوع المنتج — تأكد دايمًا من Etsy Fees Policy الرسمية.",
+    footer:"أداة مجانية مفتوحة المصدر للبائعين — مش تابعة لـ Etsy ولا معتمدة منها.",
+    needProduct:"اكتب اسم المنتج الأول بالإنجليزية، أو دوس «جرّب مثال».",
+    titlesHead:"عناوين مقترحة (اختر واحد وعدّله بصوتك)", tagsHead:"الوسوم الـ13 (كل وسم ≤ 20 حرف)",
+    chars:"حرف", copy:"نسخ", copied:"اتنسخ ✓",
+    gross:"إجمالي ما يدفعه المشتري", discountRow:"بعد الخصم",
+    listingRow:"رسوم الإدراج", transactionRow:"رسوم المعاملة", processingRow:"معالجة الدفع",
+    adsRow:"إعلانات خارجية", costRow:"تكلفتك", totalFees:"إجمالي الرسوم",
+    net:"صافي ربحك", margin:"هامش الربح من السعر",
+    suggested:"السعر المقترح عشان توصّل لصافي",
+    perSale:"لكل عملية بيع واحدة (الإدراج بيتحسب مرة لكل منتج/تجديد)"
+  },
+  en: {
+    title:"Free Etsy Seller Toolkit",
+    subtitle:"Title & tag generator + fee calculator — one file, no sign-up, your data never leaves your device",
+    tabGen:"🏷️ Title & Tag Generator", tabFee:"🧮 Fee & Profit Calculator",
+    genTitle:"Describe your product",
+    genHint:"Etsy titles are capped at 140 characters, with 13 tags of at most 20 characters each — this tool enforces those limits automatically.",
+    fProduct:"Product *", fAudience:"For whom? (audience)", fBenefit:"Benefit / use",
+    fStyle:"Style / look", fOccasion:"Occasion / gift", fFormat:"Type",
+    generate:"Generate titles & tags", example:"Try an example", download:"⬇ Download result (.txt)",
+    feeTitle:"Know your net profit before you price",
+    feeHint:"Default rates are editable because payment-processing fees vary by country. Check Etsy's official fees page before relying on them.",
+    fPrice:"Item price ($)", fShipping:"Shipping charged to buyer ($)", fDiscount:"Discount / coupon (%)",
+    fCost:"Your cost (materials/actual shipping) ($)", fListing:"Listing fee ($)", fTransaction:"Transaction fee (%)",
+    fProcessingPct:"Payment processing (%)", fProcessingFixed:"Payment processing — fixed ($)",
+    fAds:"Offsite Ads (%)", adsHint:"12% or 15% if the sale came from an Etsy offsite ad, otherwise 0.",
+    fTarget:"Target net profit ($)",
+    feeNote:"⚠️ An estimating calculator for learning and planning, not financial advice. Fees and taxes change and vary by country and product type — always confirm on Etsy's official Fees Policy.",
+    footer:"Free open-source tool for sellers — not affiliated with or endorsed by Etsy.",
+    needProduct:"Type your product first, or click “Try an example”.",
+    titlesHead:"Suggested titles (pick one, then make it yours)", tagsHead:"Your 13 tags (each ≤ 20 characters)",
+    chars:"chars", copy:"Copy", copied:"Copied ✓",
+    gross:"Buyer pays (item + shipping)", discountRow:"After discount",
+    listingRow:"Listing fee", transactionRow:"Transaction fee", processingRow:"Payment processing",
+    adsRow:"Offsite Ads", costRow:"Your cost", totalFees:"Total fees",
+    net:"Your net profit", margin:"Profit margin on price",
+    suggested:"Suggested price to net",
+    perSale:"Per single sale (listing fee is charged per listing/renewal)"
+  }
+};
+let lang = "ar";
+const $ = id => document.getElementById(id);
+const t = key => I18N[lang][key] || key;
+
+$("langToggle").addEventListener("click", () => {
+  lang = lang === "ar" ? "en" : "ar";
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  $("langToggle").textContent = lang === "ar" ? "English" : "العربية";
+  renderFees();
+  if (lastResult) renderResult(lastResult);
+});
+
+/* ================= Tabs ================= */
+function showTab(which){
+  $("panel-gen").classList.toggle("active", which === "gen");
+  $("panel-fee").classList.toggle("active", which === "fee");
+  $("tab-gen").setAttribute("aria-selected", which === "gen");
+  $("tab-fee").setAttribute("aria-selected", which === "fee");
+}
+$("tab-gen").addEventListener("click", () => showTab("gen"));
+$("tab-fee").addEventListener("click", () => showTab("fee"));
+
+/* ================= Generator ================= */
+const TITLE_MAX = 140, TAG_MAX = 20, TAG_COUNT = 13;
+let lastResult = null;
+
+const clean = s => (s || "").toLowerCase().replace(/[^a-z0-9\s-]/g, " ").replace(/\s+/g, " ").trim();
+const titleCase = s => s.replace(/\b\w/g, c => c.toUpperCase());
+
+function fitTitle(parts){
+  // Join with " | ", dropping trailing parts until it fits the 140-char cap.
+  let list = parts.filter(Boolean);
+  while (list.length > 1 && list.join(" | ").length > TITLE_MAX) list.pop();
+  let out = list.join(" | ");
+  if (out.length > TITLE_MAX) out = out.slice(0, TITLE_MAX).replace(/\s+\S*$/, "").trim();
+  return out;
+}
+
+function makeTags(f){
+  const seeds = [
+    f.product, f.audience && f.product.split(" ").slice(-1)[0] + " for " + f.audience,
+    f.benefit, f.style && f.style + " " + f.product.split(" ").slice(-1)[0],
+    f.occasion, f.format, f.audience, f.style,
+    f.product + " gift", f.benefit && f.benefit + " tool",
+    f.occasion && f.occasion.replace(/\bgift\b/g, "").trim(),
+    f.format && f.format + " " + f.product.split(" ").slice(-1)[0],
+    f.audience && f.audience + " gift",
+    "gift for " + (f.audience || "her"), f.product.split(" ").slice(0, 2).join(" "),
+    f.style && f.style.split(" ")[0] + " design", "instant download",
+    f.benefit && f.benefit.split(" ")[0] + " planner"
+  ];
+  const seen = new Set(), tags = [];
+  for (const raw of seeds){
+    if (!raw) continue;
+    let tag = clean(raw);
+    if (tag.length > TAG_MAX){
+      // Shorten smartly instead of chopping meaning off: drop filler words,
+      // then try first + last word, and only then truncate.
+      const noFiller = tag.replace(/\b(for|and|the|with)\b/g, " ").replace(/\s+/g, " ").trim();
+      const words = tag.split(" ");
+      const firstLast = words.length >= 3 ? words[0] + " " + words[words.length - 1] : "";
+      if (noFiller.length <= TAG_MAX) tag = noFiller;
+      else if (firstLast && firstLast.length <= TAG_MAX) tag = firstLast;
+      else tag = tag.slice(0, TAG_MAX).replace(/\s+\S*$/, "").trim();
+    }
+    if (tag.length < 3 || seen.has(tag)) continue;
+    seen.add(tag); tags.push(tag);
+    if (tags.length === TAG_COUNT) break;
+  }
+  return tags;
+}
+
+function generate(){
+  const f = {
+    product: clean($("product").value), audience: clean($("audience").value),
+    benefit: clean($("benefit").value), style: clean($("style").value),
+    occasion: clean($("occasion").value), format: clean($("format").value)
+  };
+  if (!f.product){ $("genOutput").innerHTML = '<div class="result"><p class="bad">' + t("needProduct") + "</p></div>"; return; }
+
+  const P = titleCase(f.product), A = titleCase(f.audience), B = titleCase(f.benefit),
+        S = titleCase(f.style), O = titleCase(f.occasion), F = titleCase(f.format);
+  const titles = [...new Set([
+    fitTitle([P, A && "For " + A, B, S, F]),
+    fitTitle([S && S + " " + P, O, B, F]),
+    fitTitle([P, B, O, A && "Gift for " + A, F]),
+    fitTitle([A && A + " " + P, S, B, F])
+  ])].filter(Boolean);
+
+  lastResult = { titles, tags: makeTags(f) };
+  renderResult(lastResult);
+  $("downloadBtn").hidden = false;
+}
+
+function esc(s){ return s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+function renderResult(r){
+  let html = '<div class="result"><div class="meta"><strong>' + t("titlesHead") + "</strong></div>";
+  r.titles.forEach((title, i) => {
+    const ok = title.length <= TITLE_MAX;
+    html += '<p><strong>' + (i + 1) + ".</strong> " + esc(title) +
+      ' <span class="' + (ok ? "ok" : "bad") + '">(' + title.length + "/" + TITLE_MAX + " " + t("chars") + ")</span> " +
+      '<button class="ghost copy" data-copy="' + esc(title) + '">' + t("copy") + "</button></p>";
+  });
+  html += '</div><div class="result"><div class="meta"><strong>' + t("tagsHead") +
+    ' (' + r.tags.length + "/" + TAG_COUNT + ')</strong>' +
+    '<button class="ghost copy" data-copy="' + esc(r.tags.join(", ")) + '">' + t("copy") + "</button></div>" +
+    '<div class="tags">' + r.tags.map(tag =>
+      '<span class="tag">' + esc(tag) + ' <small>' + tag.length + "/" + TAG_MAX + "</small></span>").join("") +
+    "</div></div>";
+  $("genOutput").innerHTML = html;
+  $("genOutput").querySelectorAll("[data-copy]").forEach(btn =>
+    btn.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(btn.dataset.copy); } catch (e) { /* clipboard may be blocked on file:// */ }
+      const old = btn.textContent; btn.textContent = t("copied");
+      setTimeout(() => { btn.textContent = old; }, 1500);
+    }));
+}
+
+$("generateBtn").addEventListener("click", generate);
+$("exampleBtn").addEventListener("click", () => {
+  $("product").value = "printable weekly planner";
+  $("audience").value = "busy moms";
+  $("benefit").value = "daily planning";
+  $("style").value = "minimalist floral";
+  $("occasion").value = "mothers day gift";
+  $("format").value = "printable";
+  generate();
+});
+$("downloadBtn").addEventListener("click", () => {
+  if (!lastResult) return;
+  const text = "TITLES\n" + lastResult.titles.map((x, i) => (i + 1) + ". " + x + " (" + x.length + "/140)").join("\n") +
+    "\n\nTAGS (" + lastResult.tags.length + "/13)\n" + lastResult.tags.join(", ") + "\n";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+  a.download = "etsy-title-tags.txt"; a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+/* ================= Fee calculator ================= */
+const num = id => Math.max(0, parseFloat($(id).value) || 0);
+const money = n => (n < 0 ? "-$" : "$") + Math.abs(n).toFixed(2);
+
+function calcFees(price){
+  const shipping = num("shipping"), discount = Math.min(100, num("discount")) / 100;
+  const discounted = price * (1 - discount);
+  const base = discounted + shipping;                 // fees apply to item + shipping
+  const listing = num("listingFee");
+  const transaction = base * num("transactionPct") / 100;
+  const processing = base * num("processingPct") / 100 + num("processingFixed");
+  const ads = base * num("adsPct") / 100;
+  const fees = listing + transaction + processing + ads;
+  const net = base - fees - num("cost");
+  return { base, listing, transaction, processing, ads, fees, net };
+}
+
+function renderFees(){
+  const price = num("price"), r = calcFees(price);
+  const margin = price > 0 ? (r.net / price * 100) : 0;
+  // Solve price for target net by bisection (net is monotonic in price).
+  const target = num("targetNet");
+  let lo = 0, hi = Math.max(1000, target * 4 + 100), suggested = null;
+  if (calcFees(hi).net >= target){
+    for (let i = 0; i < 60; i++){ const mid = (lo + hi) / 2; (calcFees(mid).net < target) ? lo = mid : hi = mid; }
+    suggested = hi;
+  }
+  const row = (label, val, cls) => '<tr class="' + (cls || "") + '"><td>' + label + "</td><td>" + val + "</td></tr>";
+  $("feeOutput").innerHTML =
+    '<p class="hint">' + t("perSale") + "</p><table>" +
+    row(t("gross"), money(price + num("shipping"))) +
+    row(t("discountRow"), money(r.base)) +
+    row(t("listingRow"), "-" + money(r.listing)) +
+    row(t("transactionRow") + " (" + num("transactionPct") + "%)", "-" + money(r.transaction)) +
+    row(t("processingRow") + " (" + num("processingPct") + "% + " + money(num("processingFixed")) + ")", "-" + money(r.processing)) +
+    (r.ads > 0 ? row(t("adsRow") + " (" + num("adsPct") + "%)", "-" + money(r.ads)) : "") +
+    (num("cost") > 0 ? row(t("costRow"), "-" + money(num("cost"))) : "") +
+    row(t("totalFees"), "-" + money(r.fees)) +
+    row(t("net"), money(r.net), "total") +
+    row(t("margin"), margin.toFixed(1) + "%") +
+    (suggested !== null ? row(t("suggested") + " " + money(target), money(suggested)) : "") +
+    "</table>";
+}
+["price","shipping","discount","cost","listingFee","transactionPct","processingPct","processingFixed","adsPct","targetNet"]
+  .forEach(id => $(id).addEventListener("input", renderFees));
+renderFees();
+</script>
+</body>
+</html>
